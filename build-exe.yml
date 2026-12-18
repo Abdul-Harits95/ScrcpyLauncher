@@ -1,0 +1,30 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller
+      - name: Build exe
+        run: pyinstaller --onefile --windowed --name ScrcpyLauncher launcher.py
+      - name: Check exe exists
+        run: if (!(Test-Path dist/ScrcpyLauncher.exe)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScrcpyLauncher
+          path: dist/ScrcpyLauncher.exe
